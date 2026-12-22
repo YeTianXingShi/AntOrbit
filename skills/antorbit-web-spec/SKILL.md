@@ -13,9 +13,9 @@ Pick the lightest architecture that fits the task; do not add a build step for s
 
 | Scenario | Mode | Publishing Method |
 | --- | --- | --- |
-| Report, briefing, approval form, calculator, simple dashboard or KV tool | **Single-file HTML** (zero build, zero external deps) | `publish_site(html=..., ...)` |
-| Multi-page static site, shared CSS/JS modules, or local images/JSON datasets | **Multi-file Vanilla** (`index.html`, `./styles.css`, `./app.js`, `./assets/`) | `publish_site(directory=..., ...)` |
-| Rich stateful SPA, complex data tables, multi-chart console, or user requests Vue/React/Tailwind | **Framework Build** (Vite + Vue/React/Svelte + Tailwind CSS) | Build to `./dist`, then `publish_site(directory="./dist", ...)` |
+| Report, briefing, approval form, calculator, simple dashboard or KV tool | **Single-file HTML** (zero build, zero external deps) | `antorbit.py publish --html-file <file> ...` |
+| Multi-page static site, shared CSS/JS modules, or local images/JSON datasets | **Multi-file Vanilla** (`index.html`, `./styles.css`, `./app.js`, `./assets/`) | `antorbit.py publish --dir <dir> ...` |
+| Rich stateful SPA, complex data tables, multi-chart console, or user requests Vue/React/Tailwind | **Framework Build** (Vite + Vue/React/Svelte + Tailwind CSS) | Build to `./dist`, then `antorbit.py publish --dir ./dist ...` |
 
 For multi-file layouts, Vite/Tailwind setup, routing, and TypeScript SDK typings, read [frameworks-and-multifile.md](references/frameworks-and-multifile.md).
 
@@ -76,8 +76,8 @@ Because every site is served under `/s/<slug>/`:
 1. **Relative Paths Only**: All local assets, scripts, stylesheets, JSON fetches, and links MUST be relative (`./app.js`, `./assets/logo.svg`, `./data.json`). Never rely on root-absolute paths like `/assets/main.js` (even though AntOrbit can auto-rewrite HTML/CSS root paths at publish time, JS strings are not rewritten).
 2. **Framework Builds**: Set `base: './'` in `vite.config.*` and prefer **hash routing** (`createWebHashHistory` / `HashRouter`). For SPA History routing fallback, AntOrbit automatically injects `<base href="/s/<slug>/">` on deep extensionless routes if no `<base>` tag is present.
 3. **Built-in AntOrbit Assets**: The only allowed root-absolute paths are `/_antorbit/ui.css` (unified Slate + Sky stylesheet) and `/_antorbit/sdk.js` (whenever using `window.AntOrbit.submit()` or `window.AntOrbit.kv`).
-4. **Inspect Publish Warnings**: After calling `publish_site`, always inspect `warnings` in the response (e.g., unbuilt source folder, JS root paths, missing SDK) and resolve any issues.
-4. **Complete Async State Machine**: Every `submit()` or `kv` call MUST implement:
+4. **Inspect Publish Warnings**: After calling `antorbit.py publish`, always inspect `warnings` in the response (e.g., unbuilt source folder, JS root paths, missing SDK) and resolve any issues.
+5. **Complete Async State Machine**: Every `submit()` or `kv` call MUST implement:
    - Client-side validation before sending.
    - Loading state (disable trigger button + spinner/label to prevent double submits).
    - Success feedback (e.g., receipt ID `#res.id` + timestamp) and error feedback with retry.
@@ -93,12 +93,12 @@ When building one of AntOrbit's 4 core page types, read [page-patterns.md](refer
 
 ## 6. Mandatory Pre-Publish Checklist
 
-Before calling `publish_site`, verify all 8 items:
+Before calling `antorbit.py publish`, verify all 8 items:
 1. [ ] Uses AntOrbit Slate + Sky tokens (`--ao-*`) and supports both light and dark modes with readable contrast.
-2. [ ] Zero unintended root-absolute paths (only `/_antorbit/ui.css` and `/_antorbit/sdk.js`); Vite builds have `base: './'`, and `publish_site` returns no unresolved `warnings`.
+2. [ ] Zero unintended root-absolute paths (only `/_antorbit/ui.css` and `/_antorbit/sdk.js`); Vite builds have `base: './'`, and `antorbit.py publish` returns no unresolved `warnings`.
 3. [ ] Mobile-safe at `375px`: `viewport-fit=cover`, no horizontal page overflow, tables wrapped in horizontal scroll containers, form inputs `>= 16px`, bottom actions respect `env(safe-area-inset-bottom)`.
 4. [ ] System CJK font stack used; no blocking Google Fonts or unnecessary external CDNs.
 5. [ ] Numbers/metrics use `tabular-nums`; prose width constrained (`<= 72ch`).
 6. [ ] Semantic HTML, accessible `<label>` / `aria-label`, and visible `:focus-visible` states; no `alert()`/`confirm()`.
 7. [ ] All interactive controls work end-to-end with loading, empty, success, and error states (plus local preview guard for `window.AntOrbit`).
-8. [ ] If using a build framework, `npm run build` succeeded cleanly and `publish_site` points to the built output directory (e.g., `dist/`).
+8. [ ] If using a build framework, `npm run build` succeeded cleanly and `antorbit.py publish --dir` points to the built output directory (e.g., `dist/`).

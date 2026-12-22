@@ -10,6 +10,6 @@ data
 *.db
 *.db-*
 .env
-mcp
-plugin
+skills
+tests
 server/tests

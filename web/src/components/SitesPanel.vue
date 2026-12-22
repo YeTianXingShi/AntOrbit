@@ -250,7 +250,7 @@ onMounted(loadAll)
       v-else-if="filteredSites.length === 0"
       class="rounded-2xl border border-dashed border-slate-800 py-16 text-center text-sm text-slate-400"
     >
-      暂无托管站点。可以通过反重力客户端的 AntOrbit MCP 工具发布，或点击右上角“快速发布 HTML”。
+      暂无托管站点。可以通过反重力客户端的 AntOrbit Skill 发布，或点击右上角“快速发布 HTML”。
     </div>
 
     <div v-else class="grid gap-4 md:grid-cols-2">

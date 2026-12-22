@@ -1,4 +1,4 @@
-"""Management REST API (/api/v1/...) for MCP clients and Admin UI."""
+"""Management REST API (/api/v1/...) for Skill/CLI clients and Admin UI."""
 
 from __future__ import annotations
 

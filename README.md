@@ -1,8 +1,8 @@
 # AntOrbit
 
-面向 **Antigravity（反重力）** 客户端的自部署在线网站发布与通知推送平台。
+面向 **Antigravity（反重力）Cloud 与本地客户端** 的自部署在线网站发布与通知推送平台。
 
-让 Ant 可以一键将生成的网页、分析报告、数据看板或审批表单部署到你自己的服务器上供远程访问（`/s/<slug>/`），并支持通过 **Bark / ntfy** 将结果与访问链接推送到你的手机。
+提供 **纯 Skill + 零依赖 Python 标准库 CLI** 接入方式（无需 MCP、`uvx` 或第三方包），让 Ant 可以一键将生成的网页、分析报告、数据看板或审批表单部署到你自己的服务器上供远程访问（`/s/<slug>/`），并支持通过 **Bark / ntfy** 将结果与访问链接推送到你的手机。
 
 ---
 
@@ -18,7 +18,7 @@
 - **轻量交互能力 + 内置资产（SDK & 统一 UI 样式）**：页面引入 `<script src="/_antorbit/sdk.js"></script>` 即可调用 `AntOrbit.submit()` 和 `AntOrbit.kv.*`；引入 `<link rel="stylesheet" href="/_antorbit/ui.css">` 即可直接复用 AntOrbit Slate + Sky 设计系统。
 - **开箱即用的现代静态站点兼容**：自动改写 HTML/CSS 根路径至 `/s/<slug>/...`、SPA 深层路由自动注入 `<base>`、子目录 307 补尾斜杠、Clean URL（`about` → `about.html`）、单 HTML 目录自动入口、自定义 `404.html`、完整现代 MIME（`.mjs`/`.wasm`/`.woff2`/`.avif`/`.webmanifest`）、`GET`/`HEAD`、Gzip 压缩与分层 `Cache-Control` 缓存策略，发布时自动返回兼容性诊断 `warnings`。
 - **全场景通知推送（Bark / ntfy）**：支持 Ant 独立推送消息、发布站点时一键推送链接、站点收到表单提交时自动推送提醒，支持点击通知直达网页与紧急级别设置。
-- **标准 Antigravity 插件**：打包本地 stdio Python MCP Server（支持直接打包上传本地文件夹或内联 HTML）+ `SKILL.md`。
+- **纯 Skill 架构（兼容 Antigravity Cloud）**：无需 MCP Server，仅包含两个标准 Skill（`skills/antorbit/` 内置零依赖 Python 3 CLI 脚本 `scripts/antorbit.py`，`skills/antorbit-web-spec/` 强制统一设计规范）。
 
 ---
 
@@ -104,7 +104,7 @@ docker compose up -d
 浏览器打开 `https://<你的域名>/admin/`（或 `http://<IP>:8000/admin/`），使用 `ANTORBIT_ADMIN_PASSWORD` 登录：
 
 ### 1. 生成 API Key
-进入 **API 密钥** 页面 → 输入备注名（如 `my-pc`）→ 点击 **生成新 API Key** → 复制保存 `ao_...` 开头的密钥（仅展示一次）。
+进入 **API 密钥** 页面 → 输入备注名（如 `antigravity-cloud`）→ 点击 **生成新 API Key** → 复制保存 `ao_...` 开头的密钥（仅展示一次）。
 
 ### 2. 配置通知渠道（Bark / ntfy）
 进入 **通知渠道** 页面 → 点击 **+ 添加渠道**：
@@ -122,143 +122,88 @@ docker compose up -d
 
 ---
 
-## 三、安装与配置 Antigravity 客户端插件
+## 三、安装与配置 AntOrbit Skills（Cloud & 本地）
 
-AntOrbit 插件包含三部分：
-- **本地 stdio MCP Server**（`antorbit`）：由 `uvx` 自动拉取运行，支持直接打包本地目录上传或发送内联 HTML。
-- **AntOrbit 发布 Skill**（`skills/antorbit/SKILL.md`）：教导 Ant 适配 `/s/<slug>/` 相对路径、接入 `/_antorbit/sdk.js` 并触发推送。
-- **AntOrbit 网页生成规范 Skill**（`skills/antorbit-web-spec/SKILL.md`）：强约束统一的 **Slate + Sky 设计系统**、移动端/中文排版、4 类高频页面骨架（报告/看板/审批表/KV 工具），同时覆盖纯单文件 HTML、多文件静态站点与 Vite/Vue/React/Tailwind 构建项目。
+仓库根目录的 `skills/` 包含两个职责清晰、按需加载的 Skill：
 
-### 步骤 1：安装 `uv`（提供 `uvx` 命令）
-
-若本机尚未安装 `uv`，请先执行对应平台的安装命令，安装完成后**重开终端**验证 `uvx --version`：
-
-- **Windows（PowerShell）**：
-  ```powershell
-  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-  ```
-- **macOS / Linux**：
-  ```bash
-  curl -LsSf https://astral.sh/uv/install.sh | sh
-  ```
-
-### 步骤 2：将 `plugin/` 目录安装到 Antigravity 插件目录
-
-将本仓库中的 `plugin/` 文件夹完整复制为 Antigravity 全局插件目录下的 `antorbit` 文件夹：
-
-- **Windows（PowerShell）**：
-  ```powershell
-  git clone --depth 1 https://github.com/YeTianXingShi/AntOrbit.git "$env:TEMP\AntOrbit"
-  New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\config\plugins" | Out-Null
-  Copy-Item -Recurse -Force "$env:TEMP\AntOrbit\plugin" "$env:USERPROFILE\.gemini\config\plugins\antorbit"
-  Remove-Item -Recurse -Force "$env:TEMP\AntOrbit"
-  ```
-- **macOS / Linux**：
-  ```bash
-  git clone --depth 1 https://github.com/YeTianXingShi/AntOrbit.git /tmp/AntOrbit
-  mkdir -p ~/.gemini/config/plugins
-  rm -rf ~/.gemini/config/plugins/antorbit
-  cp -r /tmp/AntOrbit/plugin ~/.gemini/config/plugins/antorbit
-  rm -rf /tmp/AntOrbit
-  ```
-
-安装完成后目录结构应如下：
+- **`skills/antorbit/`**：发布/更新站点、查询表单提交、读写 KV、查看通知渠道、发送 Bark/ntfy 推送，内置零依赖 Python 3 CLI 脚本 `scripts/antorbit.py`。
+- **`skills/antorbit-web-spec/`**：强约束统一的 **Slate + Sky 设计系统**、移动端/中文排版、4 类高频页面骨架（报告/看板/审批表/KV 工具），覆盖单文件 HTML、多文件静态站点与 Vite/Vue/React/Tailwind 构建项目。
 
 ```text
-~/.gemini/config/plugins/antorbit/
-├── plugin.json
-├── mcp_config.json
-├── README.md
-├── assets/
-│   └── logo.svg
-└── skills/
-    ├── antorbit/
-    │   └── SKILL.md
-    └── antorbit-web-spec/
-        ├── SKILL.md
-        └── references/
-            ├── design-tokens.md
-            ├── frameworks-and-multifile.md
-            └── page-patterns.md
+skills/
+├── antorbit/
+│   ├── SKILL.md
+│   └── scripts/
+│       └── antorbit.py
+└── antorbit-web-spec/
+    ├── SKILL.md
+    └── references/
+        ├── design-tokens.md
+        ├── frameworks-and-multifile.md
+        └── page-patterns.md
 ```
 
-> **推荐搭配安装的外部通用规范 Skill（可选）**：
-> AntOrbit 内置的 `antorbit-web-spec` 负责统一视觉风格、移动端中文排版与 AntOrbit 交互闭环；搭配以下官方/社区通用 Skill 可进一步强化现代 Web 原生特性与 UI 细节质检：
-> ```bash
-> # Google Chrome 现代 Web 平台与 Baseline 最佳实践
-> npx skills add GoogleChrome/modern-web-guidance
->
-> # Vercel UI/UX 与无障碍细节审计清单
-> npx skills add vercel-labs/agent-skills --skill web-design-guidelines
-> ```
+### 方式 A：在 Antigravity Cloud 中使用
+1. 将 `skills/antorbit` 和 `skills/antorbit-web-spec` 两个目录分别导入到 Antigravity Skills 中。
+2. 凭证配置优先级：`--server-url`/`--api-key` 参数 > 环境变量 `ANTORBIT_URL` & `ANTORBIT_API_KEY` > `~/.config/antorbit/config.json`。
+3. 在 Cloud 对话中若未检测到密钥，`SKILL.md` 会引导通过安全凭证卡注入 `ANTORBIT_API_KEY`，无需在聊天里粘贴明文密钥。
 
-### 步骤 3：配置 `mcp_config.json`
+### 方式 B：在本地 Antigravity 客户端使用
+将 `skills/antorbit` 与 `skills/antorbit-web-spec` 复制到 `~/.gemini/config/skills/`（或项目 `.agents/skills/`）：
 
-打开 `~/.gemini/config/plugins/antorbit/mcp_config.json`（Windows 为 `C:\Users\<用户名>\.gemini\config\plugins\antorbit\mcp_config.json`），将 `ANTORBIT_URL` 与 `ANTORBIT_API_KEY` 替换为你的实际值：
-
-```json
-{
-  "mcpServers": {
-    "antorbit": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/YeTianXingShi/AntOrbit.git#subdirectory=mcp",
-        "antorbit-mcp"
-      ],
-      "env": {
-        "ANTORBIT_URL": "https://your-domain.example.com",
-        "ANTORBIT_API_KEY": "ao_your_api_key_here"
-      }
-    }
-  }
-}
+```bash
+git clone --depth 1 https://github.com/YeTianXingShi/AntOrbit.git /tmp/AntOrbit
+mkdir -p ~/.gemini/config/skills
+cp -r /tmp/AntOrbit/skills/antorbit /tmp/AntOrbit/skills/antorbit-web-spec ~/.gemini/config/skills/
+rm -rf /tmp/AntOrbit
 ```
 
-> 提示：你也可以在服务端 `/admin` → **API 密钥** 页面底部直接一键复制自动填好地址与密钥的 `mcp_config.json`。
+配置凭证（任选其一）：
 
-### 步骤 4：验证与启用
-
-1. （可选）在终端手动预热一次 `uvx` 缓存，确认能拉取并启动：
-   ```bash
-   uvx --from "git+https://github.com/YeTianXingShi/AntOrbit.git#subdirectory=mcp" antorbit-mcp --help
-   ```
-2. 在 Antigravity 客户端的 **Customizations** 页面确认 **AntOrbit** 插件处于启用状态。
-3. 新开一轮对话，直接对 Ant 说：
-   - “帮我生成一个测试网页发布到 AntOrbit，并推送链接到我手机”
-   - “帮我发一条手机测试通知”
-
-### 升级插件与常见问题
-
-- **升级 MCP Server 到最新版本**：`uvx` 会缓存 git 仓库，升级时可手动刷新缓存：
+- **环境变量**：
   ```bash
-  uvx --refresh --from "git+https://github.com/YeTianXingShi/AntOrbit.git#subdirectory=mcp" antorbit-mcp --help
+  export ANTORBIT_URL="https://your-domain.example.com"
+  export ANTORBIT_API_KEY="ao_your_api_key_here"
   ```
-- **本地开发调试模式**：如果你修改了本地仓库的 `mcp/` 代码，可以把 `mcp_config.json` 中的 `--from` 改为本地路径（例如 `E:/zhenProject/AntOrbit/mcp`）。
-- **提示 `ANTORBIT_URL` / `ANTORBIT_API_KEY` 未配置**：检查 `mcp_config.json` 的 JSON 语法是否正确，且 `ANTORBIT_URL` 末尾不要有多余路径（只需填 `https://your-domain.example.com`）。
-- **页面资源 404**：AntOrbit 使用路径前缀 `/s/<slug>/` 托管站点，页面中静态资源请务必使用相对路径（`./app.js`、`assets/a.png`），Vite/SPA 构建需配置 `base: './'`。
+- **本地配置文件 `~/.config/antorbit/config.json`**：
+  ```json
+  {
+    "ANTORBIT_URL": "https://your-domain.example.com",
+    "ANTORBIT_API_KEY": "ao_your_api_key_here"
+  }
+  ```
+
+> 提示：你也可以在服务端 `/admin` → **API 密钥** 页面底部直接一键复制自动填好地址与密钥的配置参考。
+
+### 验证连通性
+
+```bash
+python3 skills/antorbit/scripts/antorbit.py list-sites
+```
 
 ---
 
-## 四、MCP 工具一览
+## 四、CLI 命令一览（`skills/antorbit/scripts/antorbit.py`）
 
-| 工具名 | 说明 |
+零第三方依赖（仅使用 Python 3.11+ 标准库）：
+
+| 子命令 | 说明 |
 | --- | --- |
-| `publish_site` | 发布或更新站点（支持传本地目录 `directory` 自动打包 ZIP，或直接传内联 `html`），支持密码、TTL、交互开关及发布即推送 |
-| `list_sites` | 列出所有已托管站点及访问统计 |
-| `get_site` | 查看指定 `slug` 站点的详情 |
-| `update_site` | 在不重新上传文件的情况下更新站点标题、密码、TTL、交互与推送设置 |
-| `delete_site` | 永久删除站点及其静态文件、表单提交和 KV 数据 |
-| `get_submissions` | 拉取站点收到的表单/审批提交记录 |
-| `kv_list` / `kv_get` / `kv_set` / `kv_delete` | 读取、写入或删除站点的轻量 JSON KV 状态 |
-| `list_channels` | 查看服务端可用的通知渠道列表（不含敏感凭证） |
-| `send_notification` | 向指定渠道或默认渠道发送推送（支持点击跳转 `url`、紧急级别 `level` 与分组 `group`） |
+| `publish` | 发布或更新站点（支持 `--dir`、`--html-file`、`--html`、`--stdin`），支持密码、TTL、交互开关及发布即推送 |
+| `list-sites` | 列出所有已托管站点及访问统计 |
+| `get-site <slug>` | 查看指定 `slug` 站点的详情 |
+| `update-site <slug>` | 在不重新上传文件的情况下更新站点标题、密码、TTL、交互与推送设置 |
+| `delete-site <slug>` | 永久删除站点及其静态文件、表单提交和 KV 数据 |
+| `submissions <slug>` | 拉取站点收到的表单/审批提交记录 |
+| `kv-list` / `kv-get` / `kv-set` / `kv-delete` | 读取、写入或删除站点的轻量 JSON KV 状态 |
+| `channels` | 查看服务端可用的通知渠道列表（不含敏感凭证） |
+| `notify` | 向指定渠道或默认渠道发送推送（支持点击跳转 `--url`、紧急级别 `--level` 与分组 `--group`） |
 
 ---
 
 ## 五、内置浏览器 SDK（`/_antorbit/sdk.js`）
 
-当站点开启 `allow_submit=true` 或 `kv_mode="read" | "readwrite"` 时，网页引入 `/_antorbit/sdk.js` 即可直接交互：
+当站点开启 `--allow-submit` 或 `--kv-mode read|readwrite` 时，网页引入 `/_antorbit/sdk.js` 即可直接交互：
 
 ```html
 <script src="/_antorbit/sdk.js"></script>
@@ -280,8 +225,11 @@ AntOrbit 插件包含三部分：
 AntOrbit/
 ├── server/                       # Python FastAPI 服务端（托管、交互 API、Bark/ntfy 推送、SQLite）
 ├── web/                          # Vue 3 + Vite + Tailwind CSS 管理后台（/admin）
-├── mcp/                          # 本地 stdio Python MCP Server（antorbit-mcp）
-├── plugin/                       # Antigravity Plugin（plugin.json、mcp_config.json、SKILL.md、logo）
+├── skills/                       # 纯 Skill 目录（零依赖 CLI 脚本 + 设计规范）
+│   ├── antorbit/
+│   └── antorbit-web-spec/
+├── tests/                        # Skill CLI 单元测试（纯标准库 unittest）
+├── examples/                     # 示例页面
 ├── Dockerfile                    # 多阶段构建（Node 22 + Python 3.12）
 ├── docker-compose.yml
 └── .github/workflows/docker.yml  # 自动测试 + 构建推送 linux/amd64 镜像到 GHCR
@@ -291,8 +239,8 @@ AntOrbit/
 # 运行服务端测试
 uv run --project server --extra dev pytest -v server/tests
 
-# 运行 MCP Server 测试
-uv run --project mcp --extra dev pytest -v mcp/tests
+# 运行 Skill CLI 测试（零依赖）
+python3 -m unittest discover -s tests -v
 
 # 本地启动服务端（开发模式）
 uv run --project server uvicorn app.main:app --app-dir server --reload --port 8000

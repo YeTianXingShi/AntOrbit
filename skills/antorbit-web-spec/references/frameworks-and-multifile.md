@@ -1,6 +1,6 @@
 # Multi-File Sites & Build Framework Guide (Vite / Vue / React / Tailwind)
 
-Use this reference whenever the site has multiple files, local datasets/images, or uses a frontend build toolchain before publishing via `publish_site(directory=...)`.
+Use this reference whenever the site has multiple files, local datasets/images, or uses a frontend build toolchain before publishing via `antorbit.py publish --dir <path>`.
 
 ## 1. Multi-File Vanilla Layout (No Build Step)
 
@@ -23,7 +23,7 @@ my-site/
 Rules:
 - Every `<link>`, `<script>`, `<img>`, `fetch()`, and internal `<a>` MUST be relative (`./...`), **never** `/styles/main.css` or `/data/report.json`.
 - If the site has multiple HTML pages (e.g., `index.html` and `detail.html`), link via `./detail.html` and `./index.html`.
-- Publish the root folder directly: `publish_site(directory="./my-site", ...)`.
+- Publish the root folder directly: `antorbit.py publish --dir ./my-site ...`.
 
 ## 2. Vite Configuration (Vue / React / Svelte / Vanilla TS)
 
@@ -136,5 +136,5 @@ export async function safeSubmit(payload: unknown) {
 
 1. Run the production build (`npm run build` / `pnpm build`).
 2. Inspect `dist/index.html` to confirm asset URLs start with `./assets/...` (not `/assets/...`).
-3. Call `publish_site(directory="<abs-or-relative-path-to-dist>", title=..., slug=...)`.
-   - Note: `antorbit-mcp` automatically skips `.git`, `node_modules`, `__pycache__`, and `.venv`, but always publish `dist/` directly — never upload raw source folders containing `node_modules` or unbuilt `.tsx`/`.vue` files.
+3. Run `python3 <skill_dir>/scripts/antorbit.py publish --dir "<path-to-dist>" --title "..." --slug "..."`.
+   - Note: `antorbit.py` automatically skips `.git`, `node_modules`, `__pycache__`, `.venv`, `.env*`, and private keys, but always publish `dist/` directly — never upload raw source folders containing `node_modules` or unbuilt `.tsx`/`.vue` files.

@@ -11,30 +11,26 @@ const keys = ref([])
 const newKeyName = ref('')
 const createdKey = ref('')
 
-const mcpSnippet = computed(() => {
+const envSnippet = computed(() => {
+  const url = props.publicUrl || window.location.origin
+  const token = createdKey.value || '<YOUR_ANTORBIT_API_KEY>'
+  return `export ANTORBIT_URL="${url}"\nexport ANTORBIT_API_KEY="${token}"`
+})
+
+const configJsonSnippet = computed(() => {
   const url = props.publicUrl || window.location.origin
   const token = createdKey.value || '<YOUR_ANTORBIT_API_KEY>'
   return JSON.stringify(
     {
-      mcpServers: {
-        antorbit: {
-          command: 'uvx',
-          args: [
-            '--from',
-            'git+https://github.com/YeTianXingShi/AntOrbit.git#subdirectory=mcp',
-            'antorbit-mcp'
-          ],
-          env: {
-            ANTORBIT_URL: url,
-            ANTORBIT_API_KEY: token
-          }
-        }
-      }
+      ANTORBIT_URL: url,
+      ANTORBIT_API_KEY: token
     },
     null,
     2
   )
 })
+
+const verifyCmdSnippet = 'python3 skills/antorbit/scripts/antorbit.py list-sites'
 
 async function loadKeys() {
   try {
@@ -160,18 +156,54 @@ onMounted(loadKeys)
       </div>
     </div>
 
-    <!-- Ready-to-paste mcp_config.json -->
-    <div class="space-y-2 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-white">反重力插件 mcp_config.json 配置参考</h3>
-        <button
-          class="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-200 hover:bg-slate-700"
-          @click="copyText(mcpSnippet, ' mcp_config.json')"
-        >
-          复制配置
-        </button>
+    <!-- Ready-to-use Skill configuration reference -->
+    <div class="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+      <div>
+        <h3 class="text-sm font-semibold text-white">AntOrbit Skill 配置参考</h3>
+        <p class="mt-1 text-xs text-slate-400">
+          在反重力 Cloud 中建议通过环境变量 / 安全凭证注入密钥；本地也可保存到
+          <code class="font-mono text-slate-300">~/.config/antorbit/config.json</code>。
+        </p>
       </div>
-      <pre class="overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-xs text-sky-200">{{ mcpSnippet }}</pre>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-300">1. 环境变量（推荐）</span>
+          <button
+            class="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-200 hover:bg-slate-700"
+            @click="copyText(envSnippet, '环境变量配置')"
+          >
+            复制
+          </button>
+        </div>
+        <pre class="overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs text-sky-200">{{ envSnippet }}</pre>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-300">2. 本地配置文件（~/.config/antorbit/config.json）</span>
+          <button
+            class="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-200 hover:bg-slate-700"
+            @click="copyText(configJsonSnippet, ' config.json')"
+          >
+            复制
+          </button>
+        </div>
+        <pre class="overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs text-sky-200">{{ configJsonSnippet }}</pre>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-300">3. 验证连通性</span>
+          <button
+            class="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-200 hover:bg-slate-700"
+            @click="copyText(verifyCmdSnippet, '验证命令')"
+          >
+            复制
+          </button>
+        </div>
+        <pre class="overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs text-emerald-200">{{ verifyCmdSnippet }}</pre>
+      </div>
     </div>
   </div>
 </template>

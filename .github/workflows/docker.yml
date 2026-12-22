@@ -17,7 +17,7 @@ env:
 
 jobs:
   test:
-    name: Run Server & MCP Tests
+    name: Run Server & Skill CLI Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -31,8 +31,8 @@ jobs:
       - name: Test server
         run: uv run --project server --extra dev pytest -v server/tests
 
-      - name: Test MCP server
-        run: uv run --project mcp --extra dev pytest -v mcp/tests
+      - name: Test Skill CLI
+        run: python3 -m unittest discover -s tests -v
 
   docker:
     name: Build & Push Docker Image (linux/amd64)
