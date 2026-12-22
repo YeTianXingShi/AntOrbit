@@ -1,5 +1,7 @@
 # AntOrbit
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 面向 **Antigravity（反重力）Cloud 与本地客户端** 的自部署在线网站发布与通知推送平台。
 
 提供 **纯 Skill + 零依赖 Python 标准库 CLI** 接入方式（无需 MCP、`uvx` 或第三方包），让 Ant 可以一键将生成的网页、分析报告、数据看板或审批表单部署到你自己的服务器上供远程访问（`/s/<slug>/`），并支持通过 **Bark / ntfy** 将结果与访问链接推送到你的手机。
@@ -245,3 +247,11 @@ python3 -m unittest discover -s tests -v
 # 本地启动服务端（开发模式）
 uv run --project server uvicorn app.main:app --app-dir server --reload --port 8000
 ```
+
+---
+
+## 协议（License）
+
+本项目采用 [MIT + NO CLAUDE License (`MITNC-1.0`)](LICENSE)（SPDX: `LicenseRef-MITNC-1.0`），协议上游见 [the-shop/mitnc](https://github.com/the-shop/mitnc)。
+
+> 注：`MITNC-1.0` 属于 **source-available** 协议（因限制特定组织而不符合 OSI 开源定义第 5 条），GitHub 会将其识别为 `Other` / 自定义协议。
